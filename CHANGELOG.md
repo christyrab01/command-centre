@@ -2,6 +2,10 @@
 
 The newest version comes first. Its lines are shown in the app when the update is ready, so each one should say in plain words what changed.
 
+## 0.3.1
+
+- Refreshed the Home board with a futuristic systems-console header and subtle animated core
+
 ## 0.3.0
 
 - Command Centre tells you when there is a new version, and installs it when you say so

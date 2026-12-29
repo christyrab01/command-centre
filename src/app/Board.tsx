@@ -37,6 +37,30 @@ export function Board({ board }: { board: BoardType }) {
 
   return (
     <main ref={box} className={`board${editing ? " editing" : ""}`} aria-label={board.name}>
+      {board.id === "home" && (
+        <section className="home-hero" aria-label="Command Centre overview">
+          <div className="home-hero-copy">
+            <p className="home-hero-kicker"><span />PERSONAL SYSTEMS CONSOLE</p>
+            <h2>Your command deck.</h2>
+            <p className="home-hero-description">A clear view of your PC, daily plan, and essentials.</p>
+            <div className="home-hero-tags" aria-hidden="true">
+              <span>LOCAL DASHBOARD</span>
+              <span>AT A GLANCE</span>
+            </div>
+          </div>
+          <div className="home-hero-art" aria-hidden="true">
+            <span className="home-hero-coordinate">CC / 01</span>
+            <div className="home-hero-orbit">
+              <i className="orbit orbit-one" />
+              <i className="orbit orbit-two" />
+              <i className="orbit orbit-three" />
+              <i className="orbit-core" />
+              <i className="orbit-sweep" />
+            </div>
+            <span className="home-hero-caption">SYSTEM OVERVIEW</span>
+          </div>
+        </section>
+      )}
       {room.w > 0 && (shown.length ? (
         <div className="grid">
           <GridLayout

@@ -22,6 +22,8 @@
   --second: #b9c4cf;
   --warn: #ffb454;
   --bad: #ff7b6e;
+  --hud-cyan: #74dff2;
+  --hud-cyan-soft: rgb(116 223 242 / 0.13);
 
   --text: "Sofia Sans Variable", "Segoe UI Variable Text", "Segoe UI", sans-serif;
   --figures: "Sofia Sans Semi Condensed Variable", "Bahnschrift", "Segoe UI", sans-serif;
