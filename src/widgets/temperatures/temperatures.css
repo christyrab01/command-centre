@@ -1,0 +1,24 @@
+.temperatures { height: 100%; display: flex; flex-direction: column; }
+.temperatures ul { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; justify-content: space-evenly; gap: 6px; margin-right: -10px; padding-right: 10px; }
+.temperatures li > p { display: flex; align-items: baseline; gap: 12px; }
+.temperatures b { font-weight: 550; flex: none; }
+.temperatures strong { margin-left: auto; font-size: 1.625rem; font-weight: 500; line-height: 1.1; }
+.temperatures .hot strong, .temperatures .hot .at { color: var(--warn); }
+.temperatures .at { font-size: 0.9375rem; }
+.gauge { position: relative; height: 5px; border-radius: 3px; background: rgb(255 255 255 / 0.1); margin: 5px 0 4px; }
+.gauge > i { display: block; height: 100%; border-radius: 3px; background: var(--accent); transform-origin: left; transition: transform 500ms ease-out; }
+.hot .gauge > i { background: var(--warn); }
+.gauge > u { position: absolute; top: -4px; bottom: -4px; width: 2px; border-radius: 1px; background: var(--ink); }
+.temperatures .ask > p { display: block; }
+.temperatures .log { display: flex; align-items: center; gap: 7px; border-top: 1px solid var(--line); padding-top: 10px; margin-top: 8px; font-size: 0.9375rem; }
+.link { color: var(--accent-text); font-weight: 550; text-decoration: underline; text-underline-offset: 3px; }
+.steps { display: grid; gap: 14px; margin: 14px 0 18px; padding-left: 22px; list-style: decimal; }
+.steps li::marker { color: var(--soft); }
+.steps b { font-weight: 600; }
+.found { padding: 12px 14px; border-radius: 10px; background: var(--fill); }
+.warn-part { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 14px; padding: 12px 0; border-top: 1px solid var(--line); }
+.warn-part:first-child { border-top: 0; }
+.warn-part p { font-size: 0.9375rem; }
+.warn-part .limit { display: flex; align-items: center; gap: 8px; }
+.warn-part .limit .input { width: 74px; }
+.warn-more { display: grid; gap: 6px; border-top: 1px solid var(--line); padding-top: 12px; }

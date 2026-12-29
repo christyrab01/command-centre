@@ -1,0 +1,7 @@
+.memory { height: 100%; display: flex; flex-direction: column; justify-content: space-evenly; gap: 12px; }
+.memory p { display: flex; align-items: baseline; gap: 12px; }
+.memory b { font-weight: 550; flex: none; }
+.memory strong { margin-left: auto; font-size: 1.625rem; font-weight: 500; line-height: 1.1; }
+.memory strong.high { color: var(--warn); }
+.memory .meter { height: 8px; border-radius: 4px; margin: 5px 0 6px; }
+.memory .meter i { border-radius: 4px; }

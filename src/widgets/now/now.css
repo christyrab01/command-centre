@@ -1,0 +1,14 @@
+.now { position: relative; height: 100%; display: flex; flex-direction: column; padding: 20px 26px; }
+.now > * { position: relative; }
+.now .hello { font-size: 1.1875rem; font-weight: 500; }
+.now time { font-variant-numeric: normal; font-size: min(45cqh, 27cqw); line-height: 0.94; font-weight: 500; letter-spacing: -0.015em; margin-left: -0.03em; }
+.now time small { font-size: 0.34em; font-weight: 500; color: var(--soft); margin-left: 0.3em; letter-spacing: 0; }
+.now .date { font-size: 1.1875rem; color: var(--soft); margin-top: 0.3em; }
+.now .next { position: absolute; right: 26px; top: 20px; max-width: 46%; color: var(--soft); }
+.now .next b { font-weight: 600; color: var(--accent-text); margin-right: 5px; }
+.now .next b.late { color: var(--bad); }
+.now .pulse { position: absolute; inset: auto 0 0 0; height: 46%; }
+.now .pulse-name { position: absolute; right: 26px; bottom: 46%; font-size: 0.875rem; color: var(--soft); pointer-events: none; text-shadow: 0 0 4px #202327, 0 0 10px #202327; }
+.now > p, .now > time { pointer-events: none; }
+@container (max-height: 260px) { .now .date { display: none; } .now .pulse { height: 34%; } }
+@container (max-width: 560px) { .now .next { display: none; } }

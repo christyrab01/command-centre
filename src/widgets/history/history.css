@@ -1,0 +1,19 @@
+.history { height: 100%; display: flex; flex-direction: column; gap: 10px; }
+.w-history > header .input { width: 158px; height: 38px; margin-right: 6px; }
+.w-history > header .segments button { padding: 0 12px; }
+.history table { align-self: flex-start; border-collapse: collapse; line-height: 1.5; }
+.history th { font-weight: 400; text-align: right; padding: 0; }
+.history thead th { color: var(--soft); font-size: 0.9375rem; line-height: 1.2; }
+.history th:first-child { text-align: left; padding-right: 26px; white-space: nowrap; }
+.history td { text-align: right; padding: 0 0 0 26px; min-width: 86px; }
+.history thead th:not(:first-child) { padding-left: 26px; }
+.history td[colspan] { text-align: left; }
+.history td.now { font-weight: 600; }
+.history i, .past-tip i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; margin-right: 9px; vertical-align: middle; }
+.past-chart { position: relative; flex: 1; min-height: 60px; }
+.past-chart canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.past-chart .none { position: absolute; inset: 0 0 26px 62px; display: grid; place-content: center; color: var(--soft); pointer-events: none; }
+.past-tip { position: absolute; top: 6px; padding: 7px 12px 8px; border-radius: 9px; background: var(--raised); border: 1px solid var(--line-strong); box-shadow: 0 10px 30px rgb(0 0 0 / 0.4); pointer-events: none; white-space: nowrap; z-index: 1; }
+.past-tip b { font-weight: 600; margin-left: 4px; }
+@container (max-width: 700px) { .w-history > header .segments button { padding: 0 8px; } .history td { padding-left: 14px; min-width: 70px; } .history th:first-child { padding-right: 10px; } }
+@container (max-height: 330px) { .history table { display: none; } }

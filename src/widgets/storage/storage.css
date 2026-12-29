@@ -1,0 +1,5 @@
+.storage { height: 100%; overflow: auto; margin: 0 -8px; }
+.storage button { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 14px; padding: 7px 8px 9px; border-radius: 9px; text-align: left; transition: background var(--quick); }
+.storage button:hover { background: var(--fill); }
+.storage b { font-weight: 600; }
+.storage .meter { grid-column: 1 / -1; margin-top: 3px; }

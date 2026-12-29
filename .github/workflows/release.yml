@@ -1,0 +1,94 @@
+# Tests every change. If the version number is new, it also builds the Windows
+# installer, checks that it installs and opens, signs it and puts it online.
+# Copies of the app then offer it as an update.
+#
+# It needs, under Settings > Secrets and variables > Actions:
+#   secret    TAURI_SIGNING_PRIVATE_KEY   the private half of the signing key
+#   variable  UPDATE_PUBLIC_KEY           the public half
+# "Release this version.cmd" sets both.
+name: Test and release
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: release
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    outputs:
+      new: ${{ steps.version.outputs.new }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: See whether this version is new
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=$(node -p "require('./package.json').version")
+          if gh release view "v$v" > /dev/null 2>&1; then echo "new=false" >> "$GITHUB_OUTPUT"; echo "Version $v is already online."
+          else echo "new=true" >> "$GITHUB_OUTPUT"; echo "Version $v is new."; fi
+      - run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: cargo test --lib
+        working-directory: src-tauri
+
+  release:
+    needs: test
+    if: needs.test.outputs.new == 'true' && github.ref == 'refs/heads/main'
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    env:
+      CC_UPDATE_REPO: ${{ github.repository }}
+      CC_UPDATE_KEY: ${{ vars.UPDATE_PUBLIC_KEY }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Check the keys are set
+        env:
+          HAS_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY != '' }}
+        run: |
+          if [ -z "$CC_UPDATE_KEY" ] || [ "$HAS_KEY" != "true" ]; then
+            echo "::error::The signing key isn't set. Run 'Release this version.cmd' on your PC."; exit 1
+          fi
+      - run: npm ci
+      - run: npm run package
+      - name: Collect the installer
+        run: mkdir release && cp src-tauri/target/release/bundle/nsis/*-setup.exe release/Command-Centre-setup.exe
+      - name: Install it and see that it opens
+        shell: pwsh
+        run: |
+          Start-Process release/Command-Centre-setup.exe -ArgumentList '/S' -Wait
+          $app = Start-Process "$env:LOCALAPPDATA\Command Centre\command-centre.exe" -PassThru
+          $saved = "$env:APPDATA\ie.christopher.commandcentre\config.json"
+          for ($i = 0; $i -lt 60 -and -not $app.HasExited -and -not (Test-Path $saved); $i++) { Start-Sleep 1 }
+          if ($app.HasExited) { throw "The app closed by itself with code $($app.ExitCode)." }
+          if (-not (Test-Path $saved)) { throw "The window never finished opening." }
+          Stop-Process $app
+          Write-Host "It installs, opens and saves its settings."
+      - name: Sign it
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ""
+        run: npx tauri signer sign --app-version "$(node -p "require('./package.json').version")" release/Command-Centre-setup.exe > /dev/null
+      - run: node scripts/release.mjs manifest
+      - name: Put it online
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=$(node -p "require('./package.json').version")
+          node scripts/release.mjs notes > release/notes.md
+          gh release create "v$v" --target "$GITHUB_SHA" --title "Command Centre $v" --notes-file release/notes.md release/Command-Centre-setup.exe release/latest.json

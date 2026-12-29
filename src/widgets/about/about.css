@@ -1,0 +1,4 @@
+.about { margin: 0; height: 100%; overflow: auto; }
+.about div { display: grid; grid-template-columns: 124px minmax(0, 1fr); gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); }
+.about div:first-child { border-top: 0; }
+.about dd { margin: 0; user-select: text; overflow-wrap: anywhere; white-space: pre-line; }

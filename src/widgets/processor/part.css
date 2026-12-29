@@ -1,0 +1,16 @@
+.part { height: 100%; display: flex; flex-direction: column; }
+.part .who { display: flex; align-items: baseline; gap: 12px; }
+.part .who b { font-weight: 550; flex: none; max-width: 70%; }
+.part .stats { display: flex; flex-wrap: wrap; gap: 8px 34px; margin-top: 14px; }
+.stat { display: grid; gap: 3px; align-content: start; }
+.stat span { font-size: 0.9375rem; line-height: 1.2; }
+.stat strong { font-size: 2rem; font-weight: 500; line-height: 1.05; white-space: nowrap; }
+.stat strong.high { color: var(--warn); }
+.btn.small { min-height: 32px; padding: 0 12px; }
+.part .more { margin-top: 8px; font-size: 0.9375rem; font-variant-numeric: tabular-nums; min-height: 1.4em; }
+.part .more b { font-weight: 550; color: var(--warn); }
+.part .trace { flex: 1; min-height: 40px; margin: 6px -18px -16px; }
+.part .vram { margin-top: 12px; }
+.part .vram p { display: flex; justify-content: space-between; margin-bottom: 5px; }
+@container (max-width: 560px) { .part .stats { gap: 8px 22px; } .stat strong { font-size: 1.625rem; } }
+@container (max-height: 300px) { .part .more { display: none; } }

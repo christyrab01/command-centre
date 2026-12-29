@@ -1,0 +1,10 @@
+.graph { height: 100%; display: flex; flex-direction: column; gap: 10px; }
+.graph .head { display: flex; align-items: baseline; gap: 22px; }
+.graph .head > strong { font-size: 2.25rem; font-weight: 500; line-height: 1; }
+.graph .sub { margin-left: auto; font-variant-numeric: tabular-nums; }
+.graph .key { white-space: nowrap; }
+.graph .key i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; background: var(--accent); vertical-align: middle; margin-right: 8px; }
+.graph .key i.second { background: var(--second); }
+.graph .key strong { font-size: 1.375rem; font-weight: 500; margin-left: 4px; }
+.graph .trace { flex: 1; margin: 0 -18px -16px; }
+@container (max-width: 420px) { .graph .sub { display: none; } .graph .head { gap: 14px; } }

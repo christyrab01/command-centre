@@ -1,0 +1,6 @@
+.quick { height: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); grid-auto-rows: minmax(52px, 1fr); gap: 8px; overflow: auto; }
+.quick button { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; border-radius: 10px; background: var(--fill); font-size: 0.9375rem; line-height: 1.15; transition: background var(--quick); }
+.quick button:focus-visible { outline-offset: -2px; }
+.quick button:hover { background: var(--fill-hover); }
+.quick button:active { background: rgb(255 255 255 / 0.16); }
+.quick svg { color: var(--accent-text); }

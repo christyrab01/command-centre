@@ -1,0 +1,30 @@
+.tasks { height: 100%; display: flex; flex-direction: column; gap: 8px; }
+.tasks form { display: flex; gap: 8px; }
+.tasks form .btn { min-height: 38px; }
+.tasks form .btn.main { padding: 0 12px; }
+.tasks .chips { margin: 0 -6px; }
+.tasks .scroll { flex: 1; min-height: 0; overflow: auto; margin: 0 -10px 0 -8px; padding: 0 10px 0 8px; }
+.tasks .scroll .empty { height: auto; padding: 14px 0; }
+.tasks li { display: flex; align-items: center; gap: 4px; min-height: 48px; border-top: 1px solid var(--line); }
+.tasks ul:first-child > li:first-child { border-top: 0; }
+.tasks .tick { flex: none; width: 36px; height: 40px; margin-left: -8px; display: grid; place-items: center; }
+.tasks .tick i { width: 21px; height: 21px; border-radius: 50%; border: 1.75px solid var(--faint); display: grid; place-items: center; color: transparent; transition: background var(--quick), border-color var(--quick); }
+.tasks .tick:hover i { border-color: var(--accent); }
+.tasks .tick[aria-checked="true"] i { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.tasks .what { flex: 1; min-width: 0; text-align: left; padding: 6px 0; line-height: 1.25; }
+.tasks .what span { overflow-wrap: anywhere; }
+.tasks .what small { display: block; font-size: 0.9375rem; }
+.tasks .is-done .what span { text-decoration: line-through; color: var(--soft); }
+.tasks li > .icon-btn, .tasks li > .due-pick:not(.set) { opacity: 0; transition: opacity var(--quick); }
+.tasks li:hover > *, .tasks li:focus-within > * { opacity: 1 !important; }
+.due-pick { position: relative; padding: 0 10px; color: var(--soft); min-height: 34px; background: none; }
+.due-pick:hover, .tasks form .due-pick { background: var(--fill); }
+.due-pick.set { color: var(--accent-text); }
+.due-pick.late { color: var(--bad); }
+.due-pick:focus-within { outline: 2px solid var(--accent); }
+.due-pick input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+.tasks .done { border-top: 1px solid var(--line); padding-top: 6px; }
+.tasks .done > div { margin-left: -14px; }
+.lists { display: grid; gap: 8px; }
+.lists li { display: flex; gap: 6px; align-items: center; }
+.new-list { display: flex; gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }

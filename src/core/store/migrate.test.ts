@@ -1,0 +1,83 @@
+import { describe, expect, it } from "vitest";
+import { starterConfig, starterLibrary } from "./defaults";
+import { readConfig, readLibrary } from "./migrate";
+
+describe("reading saved settings", () => {
+  it("round-trips a good file", () => {
+    const c = starterConfig();
+    c.appearance.accent = "#22b8cf";
+    c.boards[0].widgets[0].hidden = true;
+    expect(readConfig(JSON.parse(JSON.stringify(c)))).toEqual(c);
+  });
+  it.each([[null], ["text"], [[]], [{ boards: "no" }], [{ boards: [null, { id: 4 }] }]])("survives %j", (bad) => {
+    expect(readConfig(bad).boards.length).toBeGreaterThan(0);
+  });
+  it("replaces only the values that are wrong", () => {
+    const c = readConfig({ name: "Sam", active: "nowhere", appearance: { accent: "red;}", glass: "fog", motion: false }, performance: { interval: 1 } });
+    expect(c.name).toBe("Sam");
+    expect(c.active).toBe("home");
+    expect(c.appearance).toMatchObject({ accent: "#2f8cff", glass: "mica", motion: false });
+    expect(c.performance.interval).toBe(1000);
+  });
+});
+
+describe("settings added since", () => {
+  it("fills them in without touching the rest", () => {
+    const { updates, ...old } = starterConfig();
+    const c = readConfig({ ...old, startup: { openAs: "tray" } });
+    expect(c.startup).toEqual({ openAs: "tray", atLogin: "unknown" });
+    expect(c.updates).toEqual({ check: true });
+  });
+  it("remembers starting with Windows, and nothing odd", () => {
+    expect(readConfig({ startup: { atLogin: "on" }, updates: { check: false } })).toMatchObject({ startup: { openAs: "maximised", atLogin: "on" }, updates: { check: false } });
+    expect(readConfig({ startup: { atLogin: "maybe" } }).startup.atLogin).toBe("unknown");
+  });
+});
+
+describe("moving up from version 1", () => {
+  // The System board exactly as version 0.1.0 saved it.
+  const first = () => {
+    const spots = "graph 0 0 12 5,graph 12 0 12 5,graph 0 5 8 4,graph 8 5 8 4,graph 16 5 8 4,processes 0 9 12 7,cores 12 9 6 4,storage 12 13 6 3,about 18 9 6 7".split(",").map((s) => s.split(" "));
+    const id = (n: number) => `system-${spots[n][0]}-${n}`;
+    const system = {
+      id: "system", name: "System", icon: "activity", widgets: spots.map(([type], n) => ({ id: id(n), type, options: {} })),
+      layouts: { wide: spots.map(([, x, y, w, h], n) => ({ i: id(n), x: +x, y: +y, w: +w, h: +h })) },
+    };
+    const { monitor, ...rest } = starterConfig();
+    return { ...rest, version: 1, boards: [{ ...rest.boards[0], name: "My home" }, system, { id: "mine", name: "Mine", icon: "star", widgets: [], layouts: {} }] };
+  };
+  it("adds Performance and keeps the person's own boards", () => {
+    const c = readConfig(first());
+    expect(c.version).toBe(2);
+    expect(c.boards.map((b) => b.name)).toEqual(["My home", "Performance", "System", "Mine"]);
+    expect(c.boards[2].widgets.map((w) => w.type)).toEqual(["processes", "cores", "graph", "about"]);
+    expect(c.monitor.warnings.gpu).toEqual({ on: true, limit: 0 });
+    expect(readConfig(JSON.parse(JSON.stringify(c)))).toEqual(c);
+  });
+  it("leaves a System board the person has changed", () => {
+    const old = first();
+    old.boards[1].layouts.wide![0].w = 9;
+    expect(readConfig(old).boards[2].widgets).toHaveLength(9);
+  });
+  it("doesn't bring Performance back once it was deleted", () => {
+    const c = readConfig(first());
+    c.boards.splice(1, 1);
+    expect(readConfig(c).boards.map((b) => b.id)).not.toContain("performance");
+  });
+  it("keeps warning limits sensible", () => {
+    const w = readConfig({ version: 2, monitor: { every: 3, warnings: { seconds: 7, cpu: { on: false, limit: 300 }, gpu: { limit: 2 }, drive: { limit: "hot" } } } }).monitor;
+    expect(w).toMatchObject({ every: 10, warnings: { seconds: 10, cpu: { on: false, limit: 115 }, gpu: { on: true, limit: 40 }, drive: { limit: 0 } } });
+  });
+});
+
+describe("reading saved tasks and notes", () => {
+  it("keeps good tasks and drops broken ones", () => {
+    const l = readLibrary({ tasks: [{ id: "a", text: "Call", due: "2027-01-04" }, { id: "b", text: "Bad date", due: "soon" }, { text: "no id" }, 7], notes: { n: "hi", x: 3 } });
+    expect(l.tasks.map((t) => t.text)).toEqual(["Call", "Bad date"]);
+    expect(l.tasks[0].due).toBe("2027-01-04");
+    expect(l.tasks[1].due).toBeUndefined();
+    expect(l.notes).toEqual({ n: "hi" });
+    expect(l.lists).toEqual(starterLibrary().lists);
+  });
+  it("respects an emptied list of lists", () => expect(readLibrary({ lists: [] }).lists).toEqual([]));
+});

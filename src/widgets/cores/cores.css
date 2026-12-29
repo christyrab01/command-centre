@@ -1,0 +1,4 @@
+.cores { height: 100%; display: flex; gap: 4px; }
+.cores li { flex: 1; border-radius: 4px; background: rgb(255 255 255 / 0.05); overflow: hidden; }
+.cores i { display: block; height: 100%; background: var(--accent); transform: scaleY(0.02); transform-origin: bottom; transition: transform 500ms ease-out; }
+.cores .high i { background: var(--warn); }

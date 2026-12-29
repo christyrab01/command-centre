@@ -1,0 +1,27 @@
+.app-icon { width: 46px; height: 46px; object-fit: contain; flex: none; }
+.app-icon.letter { display: grid; place-items: center; border-radius: 11px; background: rgb(255 255 255 / 0.09); font: 600 1.3125rem/1 var(--figures); color: var(--ink); }
+.app-icon.letter svg { width: 48%; height: 48%; }
+.launcher { height: 100%; overflow: auto; margin: 0 -8px; display: grid; align-content: start; gap: 4px; }
+.launcher.large { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
+.launcher.small { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+.launcher button { width: 100%; display: flex; align-items: center; gap: 9px; border-radius: 10px; transition: background var(--quick); }
+.launcher button:hover { background: var(--fill); }
+.launcher button:active .app-icon { transform: scale(0.94); }
+.launcher .app-icon { transition: transform var(--quick); pointer-events: none; }
+.launcher.large button { flex-direction: column; padding: 12px 6px 10px; }
+.launcher.large span:last-child { max-width: 100%; text-align: center; font-size: 0.9375rem; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.launcher.small button { padding: 7px 10px; text-align: left; }
+.launcher.small .app-icon { width: 28px; height: 28px; font-size: 0.9375rem; border-radius: 7px; }
+.launcher.small span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.launcher .moving { opacity: 0.4; }
+.add-shortcut { display: grid; gap: 14px; justify-items: stretch; }
+.add-shortcut .segments { justify-self: start; }
+.find-app { display: flex; gap: 6px; align-items: center; }
+.add-shortcut ul { height: 400px; overflow: auto; margin: 0 -10px; }
+.add-shortcut li { content-visibility: auto; contain-intrinsic-size: 46px; }
+.add-shortcut li button { width: 100%; display: flex; align-items: center; gap: 12px; height: 46px; padding: 0 10px; border-radius: 9px; text-align: left; }
+.add-shortcut li button:hover { background: var(--fill); }
+.add-shortcut li button:disabled { opacity: 0.55; pointer-events: none; }
+.add-shortcut li span.clip { flex: 1; }
+.add-shortcut .app-icon { width: 28px; height: 28px; font-size: 0.9375rem; border-radius: 7px; }
+.choose { display: flex; gap: 8px; }

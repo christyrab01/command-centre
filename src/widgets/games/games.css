@@ -1,0 +1,9 @@
+.games { height: 100%; overflow: auto; margin: 0 -8px; padding: 2px 8px 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(138px, 1fr)); gap: 16px 14px; align-content: start; }
+.games button { width: 100%; display: grid; text-align: left; border-radius: 10px; }
+.games button > span.clip { margin-top: 7px; font-weight: 500; }
+.games small { font-size: 0.9375rem; }
+.cover { position: relative; display: block; aspect-ratio: 2 / 3; border-radius: 10px; overflow: hidden; background: linear-gradient(160deg, rgb(255 255 255 / 0.12), rgb(255 255 255 / 0.04)); }
+.cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cover b { position: absolute; inset: auto 14px 14px; font: 600 1.25rem/1.12 var(--figures); overflow-wrap: anywhere; }
+.cover i { position: absolute; inset: 0; display: grid; place-items: center; background: rgb(10 12 14 / 0.5); color: #fff; opacity: 0; transition: opacity var(--quick); }
+.games button:hover i, .games button:focus-visible i { opacity: 1; }

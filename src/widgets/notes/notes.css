@@ -1,0 +1,4 @@
+.notes { width: 100%; height: 100%; resize: none; border: 0; background: none; line-height: 1.55; padding: 0; outline: none; }
+.notes::placeholder { color: var(--faint); }
+.notes.large { font-size: 1.25rem; }
+.w-notes:focus-within { border-color: color-mix(in oklab, var(--accent) 55%, transparent); }
