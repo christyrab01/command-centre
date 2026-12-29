@@ -10,7 +10,7 @@ import { setStartUp } from "./commands";
 import { rateName } from "./TopBar";
 import { Segments, Switch } from "../ui";
 
-const ACCENTS: [string, string][] = [["#2f8cff", "Electric blue"], ["#22b8cf", "Cyan"], ["#8b7bff", "Violet"], ["#35c98a", "Green"], ["#ff9f43", "Amber"], ["#ff6f91", "Rose"]];
+const ACCENTS: [string, string][] = [["#35d9f4", "Electric cyan"], ["#2f8cff", "Electric blue"], ["#22b8cf", "Cyan"], ["#8b7bff", "Violet"], ["#35c98a", "Green"], ["#ff9f43", "Amber"], ["#ff6f91", "Rose"]];
 
 function Setting({ name, help, children }: { name: string; help?: string; children: ReactNode }) {
   return <div className="setting"><div>{name}{help && <p>{help}</p>}</div><div>{children}</div></div>;

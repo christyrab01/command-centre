@@ -4,26 +4,25 @@
    Acrylic) once behind the window; panels only tint it and catch a line of
    light along the top edge. That costs the GPU nothing while idle. */
 :root {
-  --accent: #2f8cff;
+  --accent: #35d9f4;
   --accent-text: color-mix(in oklab, var(--accent) 62%, white);
   --accent-soft: color-mix(in oklab, var(--accent) 18%, transparent);
-  --on-accent: #06121f;
+  --on-accent: #04131a;
 
-  --charcoal: #17191c;
-  --raised: #22252a;
-  --sunken: #101214;
-  --ink: #eceff2;
-  --soft: #a9b1ba;
-  --faint: #7f8892;
-  --line: rgb(255 255 255 / 0.075);
-  --line-strong: rgb(255 255 255 / 0.16);
-  --fill: rgb(255 255 255 / 0.06);
-  --fill-hover: rgb(255 255 255 / 0.105);
-  --second: #b9c4cf;
-  --warn: #ffb454;
-  --bad: #ff7b6e;
-  --hud-cyan: #74dff2;
-  --hud-cyan-soft: rgb(116 223 242 / 0.13);
+  --charcoal: #070b12;
+  --raised: #111b29;
+  --sunken: #05080e;
+  --ink: #edf7fb;
+  --soft: #a9bac6;
+  --faint: #748a9a;
+  --line: rgb(147 198 217 / 0.12);
+  --line-strong: rgb(147 213 231 / 0.25);
+  --fill: rgb(109 207 230 / 0.07);
+  --fill-hover: rgb(109 207 230 / 0.13);
+  --second: #c1d1dc;
+  --warn: #ffc77d;
+  --bad: #ff827c;
+  --hud-cyan: #7be8fa;
 
   --text: "Sofia Sans Variable", "Segoe UI Variable Text", "Segoe UI", sans-serif;
   --figures: "Sofia Sans Semi Condensed Variable", "Bahnschrift", "Segoe UI", sans-serif;
@@ -39,8 +38,8 @@ html, body, #root { height: 100%; }
 html { background: var(--charcoal); font-size: calc(16px * var(--scale, 1)); }
 /* With real glass the page lets Windows' material show through. */
 html[data-glass="mica"], html[data-glass="acrylic"] { background: transparent; }
-html[data-glass="mica"] body { background: rgb(23 25 28 / 0.72); }
-html[data-glass="acrylic"] body { background: rgb(20 22 25 / 0.66); }
+html[data-glass="mica"] body { background: rgb(7 11 18 / 0.78); }
+html[data-glass="acrylic"] body { background: rgb(5 8 14 / 0.72); }
 body {
   margin: 0; overflow: hidden; color: var(--ink);
   font: 400 1rem/1.4 var(--text); font-optical-sizing: auto;

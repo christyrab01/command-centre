@@ -1,6 +1,6 @@
 [package]
 name = "command-centre"
-version = "0.3.1"
+version = "0.3.2"
 description = "A personal command centre for Windows 11"
 edition = "2021"
 rust-version = "1.82"

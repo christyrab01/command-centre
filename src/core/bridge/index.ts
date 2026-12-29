@@ -7,5 +7,6 @@ export * from "./types";
 export let bridge: Bridge;
 
 export async function connect() {
-  bridge = isTauri() ? (await import("./desktop")).desktop : (await import("./preview")).preview;
+  const forcePreview = import.meta.env.DEV && new URLSearchParams(window.location.search).get("preview") === "1";
+  bridge = isTauri() && !forcePreview ? (await import("./desktop")).desktop : (await import("./preview")).preview;
 }

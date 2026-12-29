@@ -2,6 +2,12 @@
 
 The newest version comes first. Its lines are shown in the app when the update is ready, so each one should say in plain words what changed.
 
+## 0.3.2
+
+- Redesigned the interface with midnight navy, electric cyan, glass-like panels and restrained motion
+- Added a central system core and live status readout on Home
+- Tuned the Home layout for 1440p and moved the old default accent to cyan while preserving chosen colors
+
 ## 0.3.1
 
 - Refreshed the Home board with a futuristic systems-console header and subtle animated core

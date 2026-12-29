@@ -16,7 +16,7 @@ describe("reading saved settings", () => {
     const c = readConfig({ name: "Sam", active: "nowhere", appearance: { accent: "red;}", glass: "fog", motion: false }, performance: { interval: 1 } });
     expect(c.name).toBe("Sam");
     expect(c.active).toBe("home");
-    expect(c.appearance).toMatchObject({ accent: "#2f8cff", glass: "mica", motion: false });
+    expect(c.appearance).toMatchObject({ accent: "#35d9f4", glass: "mica", motion: false });
     expect(c.performance.interval).toBe(1000);
   });
 });
@@ -31,6 +31,13 @@ describe("settings added since", () => {
   it("remembers starting with Windows, and nothing odd", () => {
     expect(readConfig({ startup: { atLogin: "on" }, updates: { check: false } })).toMatchObject({ startup: { openAs: "maximised", atLogin: "on" }, updates: { check: false } });
     expect(readConfig({ startup: { atLogin: "maybe" } }).startup.atLogin).toBe("unknown");
+  });
+  it("moves the old default accent to cyan without changing a chosen color", () => {
+    const starter = starterConfig();
+    const old = { ...starter, version: 2, appearance: { ...starter.appearance, accent: "#2f8cff" } };
+    expect(readConfig(old).appearance.accent).toBe("#35d9f4");
+    const chosen = { ...old, appearance: { ...old.appearance, accent: "#22b8cf" } };
+    expect(readConfig(chosen).appearance.accent).toBe("#22b8cf");
   });
 });
 
@@ -48,7 +55,7 @@ describe("moving up from version 1", () => {
   };
   it("adds Performance and keeps the person's own boards", () => {
     const c = readConfig(first());
-    expect(c.version).toBe(2);
+    expect(c.version).toBe(3);
     expect(c.boards.map((b) => b.name)).toEqual(["My home", "Performance", "System", "Mine"]);
     expect(c.boards[2].widgets.map((w) => w.type)).toEqual(["processes", "cores", "graph", "about"]);
     expect(c.monitor.warnings.gpu).toEqual({ on: true, limit: 0 });

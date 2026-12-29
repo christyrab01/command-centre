@@ -12,7 +12,7 @@ export interface Board {
 
 /** How the app looks and behaves: config.json */
 export interface Config {
-  version: 2;
+  version: 3;
   name: string;
   appearance: { accent: string; glass: Glass; motion: boolean; scale: number };
   /** `atLogin` repeats the Windows start-up entry, because upgrading by hand

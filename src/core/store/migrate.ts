@@ -76,11 +76,15 @@ function addPerformance(boards: Board[]): Board[] {
 export function readConfig(saved: unknown): Config {
   const base = starterConfig();
   const c = overlay(base, saved);
+  const previousDefaultAccent =
+    isBag(saved) && typeof saved.version === "number" && saved.version < 3 &&
+    isBag(saved.appearance) && saved.appearance.accent === "#2f8cff";
   const boards = isBag(saved) ? list(saved.boards).map(board).filter((b) => b !== null) : [];
   const old = isBag(saved) && saved.version === 1;
   c.boards = !boards.length ? base.boards : old ? addPerformance(boards) : boards;
   c.active = c.boards.some((b) => b.id === c.active) ? c.active : c.boards[0].id;
   c.appearance.accent = /^#[0-9a-f]{6}$/i.test(c.appearance.accent) ? c.appearance.accent : base.appearance.accent;
+  if (previousDefaultAccent) c.appearance.accent = base.appearance.accent;
   c.appearance.glass = oneOf(c.appearance.glass, ["mica", "acrylic", "solid"], "mica");
   c.appearance.scale = Math.min(1.4, Math.max(0.8, c.appearance.scale));
   c.startup.openAs = oneOf(c.startup.openAs, ["fullscreen", "maximised", "window", "tray"], "maximised");
@@ -94,7 +98,7 @@ export function readConfig(saved: unknown): Config {
     const { limit } = warnings[part];
     warnings[part].limit = limit > 0 ? Math.min(115, Math.max(40, Math.round(limit))) : 0;
   }
-  c.version = 2;
+  c.version = 3;
   return c;
 }
 

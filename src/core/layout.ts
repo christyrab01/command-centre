@@ -58,7 +58,7 @@ export function resolve(layouts: Layouts, size: Size, shown: { id: string; w: nu
 }
 
 /** Row height that makes a full board fill the window, within reason. */
-export function rowHeight(height: number, size: Size): number {
+export function rowHeight(height: number, size: Size, wideMinimum = 50): number {
   const fit = (height - GAP * (ROWS + 1)) / ROWS;
-  return size === "wide" ? Math.round(Math.min(100, Math.max(50, fit)) * 100) / 100 : 56;
+  return size === "wide" ? Math.round(Math.min(100, Math.max(wideMinimum, fit)) * 100) / 100 : 56;
 }

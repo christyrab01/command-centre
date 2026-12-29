@@ -17,7 +17,7 @@ npm run app        # the real app, reloading as you edit
 npm run package    # an installer, in src-tauri/target/release/bundle/nsis
 ```
 
-`npm run dev` opens the interface alone in a browser with sample data. It is the quickest way to work on how things look.
+`npm run dev` opens the interface alone in a browser with sample data. If the browser also exposes a Tauri bridge, add `?preview=1` to the URL to force sample mode. It is the quickest way to work on how things look.
 
 ## Check it
 

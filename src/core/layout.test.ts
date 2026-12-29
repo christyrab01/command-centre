@@ -39,4 +39,8 @@ describe("placing widgets", () => {
     const h = 1440 - 52;
     expect(rowHeight(h, "wide") * ROWS + GAP * (ROWS + 1)).toBeLessThanOrEqual(h + 0.2);
   });
+  it("fits the Home grid beneath its console header on a scaled 1440p window", () => {
+    const h = 1152 - 52 - 222;
+    expect(rowHeight(h, "wide", 36) * ROWS + GAP * (ROWS + 1)).toBeLessThanOrEqual(h + 0.2);
+  });
 });
