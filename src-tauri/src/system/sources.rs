@@ -229,11 +229,21 @@ mod tests {
         let port = server.local_addr().unwrap().port();
         let t = std::thread::spawn(move || {
             let (mut s, _) = server.accept().unwrap();
-            let mut ask = [0u8; 512];
-            let n = s.read(&mut ask).unwrap();
+            let mut ask = vec![];
+            loop {
+                let mut chunk = [0u8; 512];
+                let n = s.read(&mut chunk).unwrap();
+                if n == 0 {
+                    break;
+                }
+                ask.extend_from_slice(&chunk[..n]);
+                if ask.windows(4).any(|w| w == b"\r\n\r\n") {
+                    break;
+                }
+            }
             let page = tree(vec![sensor("/amdcpu/0/temperature/2", "Temperature", "Core (Tctl/Tdie)", json!(58.0), "")]).to_string();
             write!(s, "HTTP/1.1 200 OK\r\nContent-Length: {}\r\n\r\n{page}", page.len()).unwrap();
-            String::from_utf8_lossy(&ask[..n]).into_owned()
+            String::from_utf8_lossy(&ask).into_owned()
         });
         let page = get(port, "/data.json").unwrap();
         assert_eq!(from_libre(&serde_json::from_slice(&page).unwrap()).unwrap().temperature, 58.0);
