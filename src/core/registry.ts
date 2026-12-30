@@ -5,6 +5,7 @@
  */
 import type { WidgetDefinition } from "./widgets";
 import about from "../widgets/about";
+import briefing from "../widgets/briefing";
 import calendar from "../widgets/calendar";
 import cores from "../widgets/cores";
 import games from "../widgets/games";
@@ -26,7 +27,7 @@ import vitals from "../widgets/vitals";
 import weather from "../widgets/weather";
 
 export const WIDGETS: WidgetDefinition[] = [
-  now, weather, calendar, tasks, notes, timer, launcher, games, quick,
+  now, briefing, weather, calendar, tasks, notes, timer, launcher, games, quick,
   processor, graphics, memory, temperatures, history, vitals, graph, cores, processes, storage, about,
 ];
 

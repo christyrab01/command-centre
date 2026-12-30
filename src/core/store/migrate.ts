@@ -6,8 +6,9 @@
  * When the shape changes, raise `version` and convert older ones here first.
  */
 import type { Slot } from "../layout";
+import { BRIEFING_CATEGORIES, BRIEFING_QUOTES } from "../briefing";
 import { performanceBoard, starterConfig, starterLibrary, systemBoard } from "./defaults";
-import type { AudioChannel, AudioProfile, AudioTrack, Board, Config, Library, Task } from "./types";
+import type { Appointment, AudioChannel, AudioProfile, AudioTrack, Board, Config, Library, Task } from "./types";
 
 type Bag = Record<string, unknown>;
 const isBag = (v: unknown): v is Bag => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -123,6 +124,36 @@ function addPerformance(boards: Board[]): Board[] {
   return next;
 }
 
+function readBriefing(saved: unknown, base: Config["briefing"]): Config["briefing"] {
+  const source = isBag(saved) ? saved : {};
+  const sections = isBag(source.sections) ? source.sections : {};
+  const allowedQuotes = new Set(BRIEFING_QUOTES.map((quote) => quote.id));
+  const validDay = (value: unknown) => text(value) && /^\d{4}-\d\d-\d\d$/.test(value) ? value : "";
+  const categories = [...new Set(list(source.categories).filter((value): value is Config["briefing"]["categories"][number] =>
+    typeof value === "string" && BRIEFING_CATEGORIES.includes(value as Config["briefing"]["categories"][number]),
+  ))];
+  const priorities = (Array.isArray(source.priorities) ? source.priorities : base.priorities)
+    .slice(0, 3).map((value) => text(value) ? value.slice(0, 160) : "");
+  while (priorities.length < 3) priorities.push("");
+  return {
+    showOnStartup: typeof source.showOnStartup === "boolean" ? source.showOnStartup : base.showOnStartup,
+    speakOnStartup: typeof source.speakOnStartup === "boolean" ? source.speakOnStartup : base.speakOnStartup,
+    sections: {
+      quote: typeof sections.quote === "boolean" ? sections.quote : base.sections.quote,
+      weather: typeof sections.weather === "boolean" ? sections.weather : base.sections.weather,
+      appointments: typeof sections.appointments === "boolean" ? sections.appointments : base.sections.appointments,
+      tasks: typeof sections.tasks === "boolean" ? sections.tasks : base.sections.tasks,
+      priorities: typeof sections.priorities === "boolean" ? sections.priorities : base.sections.priorities,
+    },
+    categories: categories.length ? categories : base.categories,
+    priorities: priorities as [string, string, string],
+    lastShownDay: validDay(source.lastShownDay),
+    quoteDay: validDay(source.quoteDay),
+    quoteId: text(source.quoteId) && allowedQuotes.has(source.quoteId) ? source.quoteId : "",
+    quoteHistory: [...new Set(list(source.quoteHistory).filter((id): id is string => text(id) && allowedQuotes.has(id)))].slice(-60),
+  };
+}
+
 export function readConfig(saved: unknown): Config {
   const base = starterConfig();
   const c = overlay(base, saved);
@@ -141,6 +172,7 @@ export function readConfig(saved: unknown): Config {
   c.startup.openAs = oneOf(c.startup.openAs, ["fullscreen", "maximised", "window", "tray"], "maximised");
   c.startup.atLogin = oneOf(c.startup.atLogin, ["unknown", "on", "off"], "unknown");
   c.startup.sequence.duration = oneOf(c.startup.sequence.duration, [5000, 6500, 8000], 6500);
+  c.briefing = readBriefing(isBag(saved) ? saved.briefing : null, base.briefing);
   c.performance.interval = oneOf(c.performance.interval, RATES, 1000);
   c.performance.background = oneOf(c.performance.background, ["live", "slow", "pause"], "slow");
   const { warnings } = c.monitor;
@@ -150,7 +182,7 @@ export function readConfig(saved: unknown): Config {
     const { limit } = warnings[part];
     warnings[part].limit = limit > 0 ? Math.min(115, Math.max(40, Math.round(limit))) : 0;
   }
-  c.version = 5;
+  c.version = 6;
   return c;
 }
 
@@ -166,10 +198,21 @@ export function readLibrary(saved: unknown): Library {
     ...(text(t.due) && /^\d{4}-\d\d-\d\d$/.test(t.due) && { due: t.due }),
     ...(typeof t.doneAt === "number" && { doneAt: t.doneAt }),
   }));
+  const appointments: Appointment[] = list(saved.appointments)
+    .filter(isBag)
+    .filter((appointment) => text(appointment.id) && /^[a-z0-9-]{1,80}$/i.test(appointment.id) &&
+      text(appointment.title) && appointment.title.trim() && typeof appointment.startsAt === "number" && Number.isFinite(appointment.startsAt) && appointment.startsAt > 0)
+    .map((appointment) => ({
+      id: appointment.id as string,
+      title: (appointment.title as string).trim().slice(0, 200),
+      startsAt: appointment.startsAt as number,
+      ...(text(appointment.location) && appointment.location.trim() && { location: appointment.location.trim().slice(0, 160) }),
+    }));
   return {
-    version: 1,
+    version: 2,
     lists: Array.isArray(saved.lists) ? saved.lists.filter(text) : base.lists,
     tasks,
+    appointments,
     notes: isBag(saved.notes) ? Object.fromEntries(Object.entries(saved.notes).filter((e): e is [string, string] => text(e[1]))) : {},
   };
 }

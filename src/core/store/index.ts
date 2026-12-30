@@ -82,8 +82,8 @@ export const useConfig = create<Config & ConfigActions>()((set, get) => ({
 }));
 
 export const configOnly = (s: Config): Config => {
-  const { version, name, audio, appearance, startup, updates, performance, monitor, window, sidebar, boards, active } = s;
-  return { version, name, audio, appearance, startup, updates, performance, monitor, window, sidebar, boards, active };
+  const { version, name, audio, appearance, startup, briefing, updates, performance, monitor, window, sidebar, boards, active } = s;
+  return { version, name, audio, appearance, startup, briefing, updates, performance, monitor, window, sidebar, boards, active };
 };
 
 /* ---------- what the person puts in ---------- */
@@ -93,6 +93,9 @@ interface LibraryActions {
   editTask(id: string, p: Partial<Task>): void;
   restoreTasks(t: Task[]): void;
   removeTasks(ids: string[]): void;
+  addAppointment(title: string, startsAt: number, location?: string): void;
+  editAppointment(id: string, patch: Partial<Pick<Library["appointments"][number], "title" | "startsAt" | "location">>): void;
+  removeAppointment(id: string): void;
   setLists(lists: string[]): void;
   setNote(id: string, text: string): void;
 }
@@ -104,6 +107,11 @@ export const useLibrary = create<Library & LibraryActions>()((set) => ({
   editTask: (id, p) => set((s) => ({ tasks: s.tasks.map((t) => (t.id === id ? { ...t, ...p } : t)) })),
   restoreTasks: (t) => set((s) => ({ tasks: [...s.tasks, ...t] })),
   removeTasks: (ids) => set((s) => ({ tasks: s.tasks.filter((t) => !ids.includes(t.id)) })),
+  addAppointment: (title, startsAt, location) =>
+    set((s) => ({ appointments: [...s.appointments, { id: newId(), title, startsAt, ...(location && { location }) }] })),
+  editAppointment: (id, patch) =>
+    set((s) => ({ appointments: s.appointments.map((appointment) => (appointment.id === id ? { ...appointment, ...patch } : appointment)) })),
+  removeAppointment: (id) => set((s) => ({ appointments: s.appointments.filter((appointment) => appointment.id !== id) })),
   setLists: (lists) => set({ lists }),
   setNote: (id, text) => set((s) => ({ notes: { ...s.notes, [id]: text } })),
 }));
@@ -140,7 +148,7 @@ export async function openStores(failed: (e: unknown) => void) {
   useConfig.setState(readConfig(config));
   useLibrary.setState(readLibrary(library));
   autosave<Config>("config", (f) => useConfig.subscribe(f), configOnly, failed);
-  autosave<Library>("library", (f) => useLibrary.subscribe(f), ({ version, lists, tasks, notes }) => ({ version, lists, tasks, notes }), failed);
+  autosave<Library>("library", (f) => useLibrary.subscribe(f), ({ version, lists, tasks, appointments, notes }) => ({ version, lists, tasks, appointments, notes }), failed);
   // The first run writes a file straight away, so the next start knows.
   if (!config) await bridge.save("config", configOnly(useConfig.getState())).catch(failed);
 }

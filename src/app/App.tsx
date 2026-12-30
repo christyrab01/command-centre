@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from "react";
+import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { bridge } from "../core/bridge";
 import { degrees } from "../core/format";
 import { definitionOf } from "../core/registry";
@@ -14,6 +14,7 @@ import { TopBar } from "./TopBar";
 import { UpdateDialog } from "./UpdateDialog";
 import { StartupSequence } from "./StartupSequence";
 import { AudioRuntime } from "./AudioRuntime";
+import { DailyBriefingGate } from "./DailyBriefingGate";
 
 // Loaded the first time each is opened, to keep start-up light.
 const Settings = lazy(() => import("./Settings"));
@@ -23,16 +24,20 @@ export function App() {
   const page = useUI((s) => s.page);
   const slim = useConfig((s) => s.sidebar.collapsed);
   const startup = useConfig((s) => s.startup.sequence);
+  const hasStartupSequence = bridge.kind === "desktop" && startup.enabled;
+  const [startupDone, setStartupDone] = useState(!hasStartupSequence);
   const name = useConfig((s) => s.name);
   const motion = useConfig((s) => s.appearance.motion);
   const board = useConfig((s) => s.boards.find((b) => b.id === s.active) ?? s.boards[0]);
   const palette = useUI((s) => s.palette);
   const adding = useUI((s) => s.adding);
+  const startupComplete = useCallback(() => setStartupDone(true), []);
   useAppearance();
   useSampling();
   useKeys();
   useMonitoring();
   useEffect(watchForUpdates, []);
+  useEffect(() => { if (!hasStartupSequence) setStartupDone(true); }, [hasStartupSequence]);
   useEffect(() => void learnStartUp().catch(() => {}), []);
   useEffect(() => {
     bridge.onWindow((window) => useUI.setState({ window }));
@@ -56,15 +61,17 @@ export function App() {
       <UpdateDialog />
       <Toasts />
       {bridge.kind === "desktop" && <AudioRuntime startupEnabled={startup.enabled} />}
-      {bridge.kind === "desktop" && startup.enabled && (
+      {hasStartupSequence && (
         <StartupSequence
           name={name}
           duration={startup.duration}
           particles={startup.particles}
           spokenGreeting={startup.spokenGreeting}
           motion={motion}
+          onComplete={startupComplete}
         />
       )}
+      {startupDone && <DailyBriefingGate />}
     </div>
   );
 }

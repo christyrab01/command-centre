@@ -2,6 +2,11 @@
 
 The newest version comes first. Its lines are shown in the app when the update is ready, so each one should say in plain words what changed.
 
+## 0.3.5
+
+- Added a personalised daily briefing with local appointments, tasks, weather and three priorities
+- Added configurable sections, non-repeating sourced quotes and optional local read-aloud
+
 ## 0.3.4
 
 - Added local startup, ambient and notification audio with independent fades and volume

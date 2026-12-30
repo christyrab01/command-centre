@@ -68,7 +68,7 @@ export const starterBoards = (): Board[] => [
 
 // This code is public, so nothing personal belongs in the starter settings.
 export const starterConfig = (): Config => ({
-  version: 5,
+  version: 6,
   name: "",
   audio: {
     enabled: true,
@@ -91,6 +91,17 @@ export const starterConfig = (): Config => ({
     atLogin: "unknown",
     sequence: { enabled: true, duration: 6500, particles: true, spokenGreeting: false },
   },
+  briefing: {
+    showOnStartup: true,
+    speakOnStartup: false,
+    sections: { quote: true, weather: true, appointments: true, tasks: true, priorities: true },
+    categories: ["golf", "business", "fitness", "discipline", "personal-development"],
+    priorities: ["", "", ""],
+    lastShownDay: "",
+    quoteDay: "",
+    quoteId: "",
+    quoteHistory: [],
+  },
   updates: { check: true },
   performance: { interval: 1000, background: "slow" },
   monitor: {
@@ -105,8 +116,9 @@ export const starterConfig = (): Config => ({
 });
 
 export const starterLibrary = (): Library => ({
-  version: 1,
+  version: 2,
   lists: ["Work", "Personal", "Ideas"],
   tasks: [],
+  appointments: [],
   notes: {},
 });

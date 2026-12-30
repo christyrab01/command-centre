@@ -1,4 +1,5 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { Trash2 } from "lucide-react";
 import { bridge, type Glass } from "../core/bridge";
 import { useConfig, useLibrary, type Config } from "../core/store";
 import { starterBoards } from "../core/store/defaults";
@@ -10,6 +11,7 @@ import { setStartUp } from "./commands";
 import { rateName } from "./TopBar";
 import { Segments, Switch } from "../ui";
 import { AudioSettings } from "./AudioSettings";
+import { BRIEFING_CATEGORIES, BRIEFING_CATEGORY_LABELS } from "../core/briefing";
 
 const ACCENTS: [string, string][] = [["#35d9f4", "Electric cyan"], ["#2f8cff", "Electric blue"], ["#22b8cf", "Cyan"], ["#8b7bff", "Violet"], ["#35c98a", "Green"], ["#ff9f43", "Amber"], ["#ff6f91", "Rose"]];
 
@@ -37,6 +39,128 @@ function UpdateSettings() {
   );
 }
 
+function dateTimeValue(timestamp: number) {
+  const date = new Date(timestamp - new Date(timestamp).getTimezoneOffset() * 60_000);
+  return date.toISOString().slice(0, 16);
+}
+
+function BriefingSettings() {
+  const briefing = useConfig((state) => state.briefing);
+  const patch = useConfig((state) => state.patch);
+  const appointments = useLibrary((state) => state.appointments);
+  const addAppointment = useLibrary((state) => state.addAppointment);
+  const editAppointment = useLibrary((state) => state.editAppointment);
+  const removeAppointment = useLibrary((state) => state.removeAppointment);
+  const [title, setTitle] = useState("");
+  const [startsAt, setStartsAt] = useState(() => dateTimeValue(Date.now() + 60 * 60_000));
+  const [location, setLocation] = useState("");
+  const [editing, setEditing] = useState<string | null>(null);
+  const update = (values: Partial<Config["briefing"]>) => patch({ briefing: { ...briefing, ...values } });
+  const orderedAppointments = [...appointments].sort((a, b) => a.startsAt - b.startsAt);
+
+  const submitAppointment = (event: FormEvent) => {
+    event.preventDefault();
+    const name = title.trim();
+    const timestamp = new Date(startsAt).getTime();
+    if (!name || !Number.isFinite(timestamp)) return;
+    const place = location.trim();
+    if (editing) editAppointment(editing, { title: name, startsAt: timestamp, location: place || undefined });
+    else addAppointment(name, timestamp, place || undefined);
+    setTitle("");
+    setLocation("");
+    setEditing(null);
+  };
+  const edit = (appointment: (typeof appointments)[number]) => {
+    setEditing(appointment.id);
+    setTitle(appointment.title);
+    setStartsAt(dateTimeValue(appointment.startsAt));
+    setLocation(appointment.location ?? "");
+  };
+
+  return (
+    <section>
+      <h2>Daily briefing</h2>
+      <Setting name="Show once each day" help="Opens after the startup sequence. Turn on Start with Windows above to see it when you sign in.">
+        <Switch label="Show daily briefing on startup" on={briefing.showOnStartup} change={(showOnStartup) => update({ showOnStartup })} />
+      </Setting>
+      <Setting name="Read it aloud" help="Uses an installed local English voice. No briefing text is sent to a speech service.">
+        <Switch label="Read briefing aloud on startup" on={briefing.speakOnStartup} change={(speakOnStartup) => update({ speakOnStartup })} />
+      </Setting>
+      <Setting name="Include in briefing">
+        <div className="briefing-settings-toggles">
+          {([
+            ["quote", "Quote of the day"],
+            ["weather", "Local weather"],
+            ["appointments", "Appointments"],
+            ["tasks", "Outstanding tasks"],
+            ["priorities", "Three priorities"],
+          ] as const).map(([key, label]) => (
+            <label key={key}><input type="checkbox" checked={briefing.sections[key]} onChange={(event) => update({ sections: { ...briefing.sections, [key]: event.target.checked } })} />{label}</label>
+          ))}
+        </div>
+      </Setting>
+      <Setting name="Quote categories" help="Only quotes from selected categories are rotated into the daily briefing.">
+        <div className="briefing-settings-toggles">
+          {BRIEFING_CATEGORIES.map((category) => (
+            <label key={category}><input
+              type="checkbox"
+              checked={briefing.categories.includes(category)}
+              onChange={(event) => {
+                const categories = event.target.checked
+                  ? [...briefing.categories, category]
+                  : briefing.categories.filter((value) => value !== category);
+                if (categories.length) update({ categories });
+              }}
+            />{BRIEFING_CATEGORY_LABELS[category]}</label>
+          ))}
+        </div>
+      </Setting>
+      <Setting name="Your three priorities" help="Change these anytime; they are saved on this PC.">
+        <div className="briefing-priority-inputs">
+          {briefing.priorities.map((priority, index) => (
+            <input
+              key={index}
+              className="input"
+              aria-label={`Priority ${index + 1}`}
+              placeholder={`Priority ${index + 1}`}
+              value={priority}
+              maxLength={160}
+              onChange={(event) => {
+                const priorities = [...briefing.priorities] as Config["briefing"]["priorities"];
+                priorities[index] = event.target.value;
+                update({ priorities });
+              }}
+            />
+          ))}
+        </div>
+      </Setting>
+      <Setting name="Appointments" help="Appointments are stored locally and shown for the next seven days.">
+        <form className="briefing-appointment-form" onSubmit={submitAppointment}>
+          <input className="input" aria-label="Appointment title" placeholder="Appointment" value={title} maxLength={200} required onChange={(event) => setTitle(event.target.value)} />
+          <input className="input" aria-label="Appointment date and time" type="datetime-local" value={startsAt} required onChange={(event) => setStartsAt(event.target.value)} />
+          <input className="input" aria-label="Appointment location" placeholder="Location (optional)" value={location} maxLength={160} onChange={(event) => setLocation(event.target.value)} />
+          <div className="briefing-form-actions">
+            <button className="btn main" disabled={!title.trim()}>{editing ? "Save appointment" : "Add appointment"}</button>
+            {editing && <button className="btn plain" type="button" onClick={() => { setEditing(null); setTitle(""); setLocation(""); }}>Cancel</button>}
+          </div>
+        </form>
+        {orderedAppointments.length > 0 && <ul className="briefing-settings-list">
+          {orderedAppointments.map((appointment) => (
+            <li key={appointment.id}>
+              <span><strong>{appointment.title}</strong><small>{new Date(appointment.startsAt).toLocaleString("en-IE", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}{appointment.location && ` · ${appointment.location}`}</small></span>
+              <button className="btn plain" onClick={() => edit(appointment)}>Edit</button>
+              <button className="icon-btn" aria-label={`Delete ${appointment.title}`} onClick={() => {
+                removeAppointment(appointment.id);
+                if (editing === appointment.id) { setEditing(null); setTitle(""); setLocation(""); }
+              }}><Trash2 size={16} /></button>
+            </li>
+          ))}
+        </ul>}
+      </Setting>
+    </section>
+  );
+}
+
 export default function Settings() {
   const c = useConfig();
   const { monitor, change: watch } = useMonitor();
@@ -54,7 +178,7 @@ export default function Settings() {
   const bringBack = () => bridge.importBackup().then((b) => {
     if (!b) return;
     ask({
-      title: "Replace everything with this backup?", body: "Your current boards, settings, tasks and notes will be replaced.", yes: "Replace",
+      title: "Replace everything with this backup?", body: "Your current boards, settings, tasks, appointments and notes will be replaced.", yes: "Replace",
       run: () => { useConfig.setState(readConfig(b.config)); useLibrary.setState(readLibrary(b.library)); toast("Backup restored"); },
     });
   }, problem);
@@ -89,6 +213,7 @@ export default function Settings() {
           <Setting name="Closing keeps it running" help="The close button tucks it into the tray by the clock instead of quitting."><Switch label="Closing keeps it running" on={c.window.closeToTray} change={(closeToTray) => { c.patch({ window: { closeToTray } }); bridge.setCloseToTray(closeToTray); }} /></Setting>
         </section>
         <AudioSettings />
+        <BriefingSettings />
         <section>
           <h2>Appearance</h2>
           <Setting name="Accent colour">
@@ -127,7 +252,7 @@ export default function Settings() {
         <UpdateSettings />
         <section>
           <h2>Your data</h2>
-          <Setting name="Backup" help="Boards, settings, tasks and notes in one file. Everything is kept on this PC and nothing is uploaded.">
+          <Setting name="Backup" help="Boards, settings, tasks, appointments and notes in one file. Everything is kept on this PC and nothing is uploaded.">
             <button className="btn" onClick={() => bridge.exportBackup().then((ok) => ok && toast("Backup saved"), problem)}>Save a backup</button><button className="btn" onClick={bringBack}>Restore</button>
           </Setting>
           <Setting name="Data folder"><button className="btn" onClick={() => bridge.openDataFolder().catch(problem)}>Open folder</button></Setting>

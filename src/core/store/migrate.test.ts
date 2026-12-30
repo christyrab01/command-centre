@@ -24,8 +24,14 @@ describe("reading saved settings", () => {
 describe("settings added since", () => {
   it("adds a local audio profile to existing settings", () => {
     const config = readConfig({ version: 4, name: "Sam" });
-    expect(config.version).toBe(5);
+    expect(config.version).toBe(6);
     expect(config.audio).toEqual(starterConfig().audio);
+  });
+  it("adds briefing defaults while retaining the person's settings", () => {
+    const config = readConfig({ version: 5, briefing: { showOnStartup: false, quoteHistory: ["epictetus-1", "unknown"] } });
+    expect(config.version).toBe(6);
+    expect(config.briefing).toMatchObject({ showOnStartup: false, speakOnStartup: false, quoteHistory: ["epictetus-1"] });
+    expect(config.briefing.sections).toEqual(starterConfig().briefing.sections);
   });
   it("keeps valid audio tracks and clamps unsafe profile settings", () => {
     const saved = starterConfig();
@@ -80,7 +86,7 @@ describe("moving up from version 1", () => {
   };
   it("adds Performance and keeps the person's own boards", () => {
     const c = readConfig(first());
-    expect(c.version).toBe(5);
+    expect(c.version).toBe(6);
     expect(c.boards.map((b) => b.name)).toEqual(["My home", "Performance", "System", "Mine"]);
     expect(c.boards[2].widgets.map((w) => w.type)).toEqual(["processes", "cores", "graph", "about"]);
     expect(c.monitor.warnings.gpu).toEqual({ on: true, limit: 0 });
@@ -112,4 +118,15 @@ describe("reading saved tasks and notes", () => {
     expect(l.lists).toEqual(starterLibrary().lists);
   });
   it("respects an emptied list of lists", () => expect(readLibrary({ lists: [] }).lists).toEqual([]));
+  it("keeps valid appointments and drops malformed ones", () => {
+    const library = readLibrary({
+      appointments: [
+        { id: "golf-lesson", title: "Golf lesson", startsAt: 1_800_000_000_000, location: "Club" },
+        { id: "../bad", title: "Outside", startsAt: 1_800_000_000_000 },
+        { id: "no-time", title: "Missing time" },
+      ],
+    });
+    expect(library.version).toBe(2);
+    expect(library.appointments).toEqual([{ id: "golf-lesson", title: "Golf lesson", startsAt: 1_800_000_000_000, location: "Club" }]);
+  });
 });

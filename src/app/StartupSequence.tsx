@@ -25,13 +25,14 @@ function errorText(error: unknown) {
 }
 
 export function StartupSequence({
-  name, duration, particles, spokenGreeting, motion,
+  name, duration, particles, spokenGreeting, motion, onComplete,
 }: {
   name: string;
   duration: 5000 | 6500 | 8000;
   particles: boolean;
   spokenGreeting: boolean;
   motion: boolean;
+  onComplete: () => void;
 }) {
   const displayName = name.trim() || "Christopher";
   const [services, setServices] = useState<SystemService[] | null>(null);
@@ -55,8 +56,8 @@ export function StartupSequence({
     closing.current = true;
     stopStartupAudio();
     setLeaving(true);
-    closeTimer.current = window.setTimeout(() => setDone(true), reduced ? 0 : 220);
-  }, [reduced]);
+    closeTimer.current = window.setTimeout(() => { setDone(true); onComplete(); }, reduced ? 0 : 220);
+  }, [onComplete, reduced]);
 
   useEffect(() => {
     startStartupAudio();

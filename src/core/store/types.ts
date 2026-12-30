@@ -36,9 +36,24 @@ export interface AudioProfile {
   muteWhenGameLaunched: boolean;
 }
 
+export type BriefingCategory = "golf" | "business" | "fitness" | "discipline" | "personal-development";
+export type BriefingSection = "quote" | "weather" | "appointments" | "tasks" | "priorities";
+
+export interface DailyBriefingSettings {
+  showOnStartup: boolean;
+  speakOnStartup: boolean;
+  sections: Record<BriefingSection, boolean>;
+  categories: BriefingCategory[];
+  priorities: [string, string, string];
+  lastShownDay: string;
+  quoteDay: string;
+  quoteId: string;
+  quoteHistory: string[];
+}
+
 /** How the app looks and behaves: config.json */
 export interface Config {
-  version: 5;
+  version: 6;
   name: string;
   audio: {
     enabled: boolean;
@@ -54,6 +69,7 @@ export interface Config {
     atLogin: "unknown" | "on" | "off";
     sequence: { enabled: boolean; duration: 5000 | 6500 | 8000; particles: boolean; spokenGreeting: boolean };
   };
+  briefing: DailyBriefingSettings;
   updates: { check: boolean };
   performance: { interval: number; background: "live" | "slow" | "pause" };
   monitor: Monitor;
@@ -73,10 +89,18 @@ export interface Task {
   doneAt?: number;
 }
 
+export interface Appointment {
+  id: string;
+  title: string;
+  startsAt: number;
+  location?: string;
+}
+
 /** What the person puts in: library.json */
 export interface Library {
-  version: 1;
+  version: 2;
   lists: string[];
   tasks: Task[];
+  appointments: Appointment[];
   notes: Record<string, string>;
 }
