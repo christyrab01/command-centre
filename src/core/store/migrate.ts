@@ -89,6 +89,7 @@ export function readConfig(saved: unknown): Config {
   c.appearance.scale = Math.min(1.4, Math.max(0.8, c.appearance.scale));
   c.startup.openAs = oneOf(c.startup.openAs, ["fullscreen", "maximised", "window", "tray"], "maximised");
   c.startup.atLogin = oneOf(c.startup.atLogin, ["unknown", "on", "off"], "unknown");
+  c.startup.sequence.duration = oneOf(c.startup.sequence.duration, [5000, 6500, 8000], 6500);
   c.performance.interval = oneOf(c.performance.interval, RATES, 1000);
   c.performance.background = oneOf(c.performance.background, ["live", "slow", "pause"], "slow");
   const { warnings } = c.monitor;
@@ -98,7 +99,7 @@ export function readConfig(saved: unknown): Config {
     const { limit } = warnings[part];
     warnings[part].limit = limit > 0 ? Math.min(115, Math.max(40, Math.round(limit))) : 0;
   }
-  c.version = 3;
+  c.version = 4;
   return c;
 }
 

@@ -2,6 +2,11 @@
 
 The newest version comes first. Its lines are shown in the app when the update is ready, so each one should say in plain words what changed.
 
+## 0.3.3
+
+- Added a cinematic startup sequence with read-only Windows service checks and live hardware readings
+- Added skip, duration, particle and reduced-motion controls, plus an optional local spoken greeting
+
 ## 0.3.2
 
 - Redesigned the interface with midnight navy, electric cyan, glass-like panels and restrained motion

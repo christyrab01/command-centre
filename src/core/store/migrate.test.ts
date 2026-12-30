@@ -25,12 +25,19 @@ describe("settings added since", () => {
   it("fills them in without touching the rest", () => {
     const { updates, ...old } = starterConfig();
     const c = readConfig({ ...old, startup: { openAs: "tray" } });
-    expect(c.startup).toEqual({ openAs: "tray", atLogin: "unknown" });
+    expect(c.startup).toMatchObject({ openAs: "tray", atLogin: "unknown" });
     expect(c.updates).toEqual({ check: true });
   });
   it("remembers starting with Windows, and nothing odd", () => {
     expect(readConfig({ startup: { atLogin: "on" }, updates: { check: false } })).toMatchObject({ startup: { openAs: "maximised", atLogin: "on" }, updates: { check: false } });
     expect(readConfig({ startup: { atLogin: "maybe" } }).startup.atLogin).toBe("unknown");
+  });
+  it("adds safe startup-sequence defaults and validates saved choices", () => {
+    expect(readConfig({ startup: { openAs: "tray" } }).startup.sequence).toEqual({
+      enabled: true, duration: 6500, particles: true, spokenGreeting: false,
+    });
+    expect(readConfig({ startup: { sequence: { enabled: false, duration: 7000, particles: false, spokenGreeting: true } } }).startup.sequence)
+      .toEqual({ enabled: false, duration: 6500, particles: false, spokenGreeting: true });
   });
   it("moves the old default accent to cyan without changing a chosen color", () => {
     const starter = starterConfig();
@@ -55,7 +62,7 @@ describe("moving up from version 1", () => {
   };
   it("adds Performance and keeps the person's own boards", () => {
     const c = readConfig(first());
-    expect(c.version).toBe(3);
+    expect(c.version).toBe(4);
     expect(c.boards.map((b) => b.name)).toEqual(["My home", "Performance", "System", "Mine"]);
     expect(c.boards[2].widgets.map((w) => w.type)).toEqual(["processes", "cores", "graph", "about"]);
     expect(c.monitor.warnings.gpu).toEqual({ on: true, limit: 0 });

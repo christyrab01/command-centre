@@ -9,6 +9,7 @@ mod games;
 mod power;
 mod shell;
 mod store;
+mod services;
 pub mod system;
 mod updates;
 mod window;
@@ -57,6 +58,7 @@ pub fn run() {
             system::history,
             system::warnings_log,
             system::system_info,
+            services::system_services,
             system::processes::end_process,
             apps::list_apps,
             apps::icon,

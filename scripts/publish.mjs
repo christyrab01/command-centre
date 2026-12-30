@@ -120,6 +120,10 @@ function upload(repo, { login, id }) {
   const online = git([...net, "ls-remote", "--heads", "origin", "main"]).out.split(/\s/)[0];
   if (online) {
     git([...net, "fetch", "--quiet", "--depth=1", "origin", "main"]);
+    const current = git(["rev-parse", "HEAD"], { may: true });
+    if (current.ok && current.out !== git(["rev-parse", "FETCH_HEAD"]).out) {
+      throw new Stop("This copy is not based on the latest main. Nothing was uploaded.");
+    }
     git(["reset", "--quiet", "--soft", "FETCH_HEAD"]);
   }
   git(["add", "--all"]);
@@ -127,7 +131,7 @@ function upload(repo, { login, id }) {
   if (secret.length) throw new Stop(`These must not go online, so nothing was uploaded:\n  ${secret.join("\n  ")}`);
   if (!git(["diff", "--cached", "--quiet"], { may: true }).ok) {
     // A public history shouldn't show a private email address.
-    git(["-c", `user.name=${login}`, "-c", `user.email=${id}+${login}@users.noreply.github.com`, "-c", "commit.gpgsign=false", "commit", "--quiet", "-m", `Version ${version}`]);
+    git(["-c", `user.name=${login}`, "-c", `user.email=${id}+${login}@users.noreply.github.com`, "-c", "commit.gpgsign=false", "commit", "--quiet", "-m", `Version ${version}`, "-m", "Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>"]);
   }
   const commit = git(["rev-parse", "HEAD"]).out;
   if (commit !== online) {

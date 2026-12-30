@@ -68,10 +68,14 @@ export const starterBoards = (): Board[] => [
 
 // This code is public, so nothing personal belongs in the starter settings.
 export const starterConfig = (): Config => ({
-  version: 3,
+  version: 4,
   name: "",
   appearance: { accent: "#35d9f4", glass: "mica", motion: true, scale: 1 },
-  startup: { openAs: "maximised", atLogin: "unknown" },
+  startup: {
+    openAs: "maximised",
+    atLogin: "unknown",
+    sequence: { enabled: true, duration: 6500, particles: true, spokenGreeting: false },
+  },
   updates: { check: true },
   performance: { interval: 1000, background: "slow" },
   monitor: {

@@ -12,6 +12,7 @@ import { go, learnStartUp, openSettings, setEditing, toggleFullscreen, toggleSid
 import { Sidebar } from "./Sidebar";
 import { TopBar } from "./TopBar";
 import { UpdateDialog } from "./UpdateDialog";
+import { StartupSequence } from "./StartupSequence";
 
 // Loaded the first time each is opened, to keep start-up light.
 const Settings = lazy(() => import("./Settings"));
@@ -20,6 +21,9 @@ const AddPanel = lazy(() => import("./AddPanel"));
 export function App() {
   const page = useUI((s) => s.page);
   const slim = useConfig((s) => s.sidebar.collapsed);
+  const startup = useConfig((s) => s.startup.sequence);
+  const name = useConfig((s) => s.name);
+  const motion = useConfig((s) => s.appearance.motion);
   const board = useConfig((s) => s.boards.find((b) => b.id === s.active) ?? s.boards[0]);
   const palette = useUI((s) => s.palette);
   const adding = useUI((s) => s.adding);
@@ -50,6 +54,15 @@ export function App() {
       <QuestionDialog />
       <UpdateDialog />
       <Toasts />
+      {bridge.kind === "desktop" && startup.enabled && (
+        <StartupSequence
+          name={name}
+          duration={startup.duration}
+          particles={startup.particles}
+          spokenGreeting={startup.spokenGreeting}
+          motion={motion}
+        />
+      )}
     </div>
   );
 }

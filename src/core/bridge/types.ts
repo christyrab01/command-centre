@@ -86,6 +86,12 @@ export interface SystemInfo {
   bootedAt: number;
   version: string;
 }
+export interface SystemService {
+  name: string;
+  serviceName: string;
+  state: string;
+  detail: string | null;
+}
 export type PastSeries =
   | "cpu" | "cpuTemp" | "cpuClock" | "cpuPower" | "gpu" | "gpuTemp" | "gpuClock" | "gpuPower"
   | "memory" | "vram" | "down" | "up" | "read" | "write";
@@ -162,6 +168,7 @@ export interface Bridge {
   warningsLog(): Promise<Warning[]>;
   onWarning(fn: (w: Warning) => void): void;
   systemInfo(): Promise<SystemInfo>;
+  systemServices(): Promise<SystemService[]>;
   endProcess(name: string, pids: number[]): Promise<number>;
 
   listApps(refresh?: boolean): Promise<InstalledApp[]>;

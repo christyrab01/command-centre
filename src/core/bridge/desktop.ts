@@ -38,6 +38,7 @@ export const desktop: Bridge = {
   warningsLog: () => invoke("warnings_log"),
   onWarning: (fn) => quietly(listen("warning", (e) => fn(e.payload as never))),
   systemInfo: () => invoke("system_info"),
+  systemServices: () => invoke("system_services"),
   endProcess: (name, pids) => invoke("end_process", { name, pids }),
 
   listApps: (refresh = false) => invoke("list_apps", { refresh }),

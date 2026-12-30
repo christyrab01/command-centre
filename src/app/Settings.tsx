@@ -69,6 +69,22 @@ export default function Settings() {
               <option value="fullscreen">Full screen</option><option value="maximised">Maximised window</option><option value="window">Window</option><option value="tray">In the tray</option>
             </select>
           </Setting>
+          <Setting name="Startup sequence" help="Show a local systems check when Command Centre opens. Press Escape or Skip to continue immediately.">
+            <Switch label="Startup sequence" on={c.startup.sequence.enabled} change={(enabled) => c.patch({ startup: { ...c.startup, sequence: { ...c.startup.sequence, enabled } } })} />
+          </Setting>
+          {c.startup.sequence.enabled && <>
+            <Setting name="Sequence length">
+              <select className="input" aria-label="Sequence length" value={c.startup.sequence.duration} onChange={(e) => c.patch({ startup: { ...c.startup, sequence: { ...c.startup.sequence, duration: Number(e.target.value) as Config["startup"]["sequence"]["duration"] } } })}>
+                <option value={5000}>5 seconds</option><option value={6500}>6.5 seconds</option><option value={8000}>8 seconds</option>
+              </select>
+            </Setting>
+            <Setting name="Particles" help="Small, subtle background particles.">
+              <Switch label="Particles" on={c.startup.sequence.particles} change={(particles) => c.patch({ startup: { ...c.startup, sequence: { ...c.startup.sequence, particles } } })} />
+            </Setting>
+            <Setting name="Spoken greeting" help="Uses an installed local English voice only; otherwise the visual greeting remains.">
+              <Switch label="Spoken greeting" on={c.startup.sequence.spokenGreeting} change={(spokenGreeting) => c.patch({ startup: { ...c.startup, sequence: { ...c.startup.sequence, spokenGreeting } } })} />
+            </Setting>
+          </>}
           <Setting name="Closing keeps it running" help="The close button tucks it into the tray by the clock instead of quitting."><Switch label="Closing keeps it running" on={c.window.closeToTray} change={(closeToTray) => { c.patch({ window: { closeToTray } }); bridge.setCloseToTray(closeToTray); }} /></Setting>
         </section>
         <section>

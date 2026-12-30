@@ -12,12 +12,16 @@ export interface Board {
 
 /** How the app looks and behaves: config.json */
 export interface Config {
-  version: 3;
+  version: 4;
   name: string;
   appearance: { accent: string; glass: Glass; motion: boolean; scale: number };
   /** `atLogin` repeats the Windows start-up entry, because upgrading by hand
    *  removes it. The app puts it back at its next start if this says "on". */
-  startup: { openAs: "fullscreen" | "maximised" | "window" | "tray"; atLogin: "unknown" | "on" | "off" };
+  startup: {
+    openAs: "fullscreen" | "maximised" | "window" | "tray";
+    atLogin: "unknown" | "on" | "off";
+    sequence: { enabled: boolean; duration: 5000 | 6500 | 8000; particles: boolean; spokenGreeting: boolean };
+  };
   updates: { check: boolean };
   performance: { interval: number; background: "live" | "slow" | "pause" };
   monitor: Monitor;

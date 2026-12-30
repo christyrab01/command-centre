@@ -164,6 +164,7 @@ export const preview: Bridge = {
     os: "Windows 11 (sample)", host: "SAMPLE-PC", cpu: "Sample AMD chip", cores: 8, threads: 16,
     memory: 32 * GB, bootedAt: Date.now() - 5.4e6, version: __APP_VERSION__,
   }),
+  systemServices: async () => [],
   async endProcess(name) {
     const i = running.findIndex((p) => p.name === name);
     return i < 0 ? 0 : running.splice(i, 1)[0].pids.length;
