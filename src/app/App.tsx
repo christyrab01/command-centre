@@ -13,6 +13,7 @@ import { Sidebar } from "./Sidebar";
 import { TopBar } from "./TopBar";
 import { UpdateDialog } from "./UpdateDialog";
 import { StartupSequence } from "./StartupSequence";
+import { AudioRuntime } from "./AudioRuntime";
 
 // Loaded the first time each is opened, to keep start-up light.
 const Settings = lazy(() => import("./Settings"));
@@ -54,6 +55,7 @@ export function App() {
       <QuestionDialog />
       <UpdateDialog />
       <Toasts />
+      {bridge.kind === "desktop" && <AudioRuntime startupEnabled={startup.enabled} />}
       {bridge.kind === "desktop" && startup.enabled && (
         <StartupSequence
           name={name}

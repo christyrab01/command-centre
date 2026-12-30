@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 import { bridge, type SystemService } from "../core/bridge";
 import { useReading } from "../core/readings";
 import { startupCheckOutcome, startupGreeting } from "./startup";
+import { startStartupAudio, stopStartupAudio } from "./AudioRuntime";
 import "./startup.css";
 
 type Phase = "boot" | "diagnostics" | "welcome";
@@ -52,9 +53,15 @@ export function StartupSequence({
   const finish = useCallback(() => {
     if (closing.current) return;
     closing.current = true;
+    stopStartupAudio();
     setLeaving(true);
     closeTimer.current = window.setTimeout(() => setDone(true), reduced ? 0 : 220);
   }, [reduced]);
+
+  useEffect(() => {
+    startStartupAudio();
+    return stopStartupAudio;
+  }, []);
 
   useEffect(() => {
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");

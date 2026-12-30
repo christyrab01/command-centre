@@ -5,6 +5,7 @@
 //! `src/core/bridge` and listens for the `metrics` and `processes` events.
 
 mod apps;
+mod audio;
 mod games;
 mod power;
 mod shell;
@@ -48,6 +49,9 @@ pub fn run() {
         })
         .on_window_event(window::on_event)
         .invoke_handler(tauri::generate_handler![
+            audio::import_audio,
+            audio::audio_path,
+            audio::remove_audio,
             store::load_document,
             store::save_document,
             store::export_backup,

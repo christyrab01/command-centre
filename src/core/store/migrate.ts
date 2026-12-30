@@ -7,7 +7,7 @@
  */
 import type { Slot } from "../layout";
 import { performanceBoard, starterConfig, starterLibrary, systemBoard } from "./defaults";
-import type { Board, Config, Library, Task } from "./types";
+import type { AudioChannel, AudioProfile, AudioTrack, Board, Config, Library, Task } from "./types";
 
 type Bag = Record<string, unknown>;
 const isBag = (v: unknown): v is Bag => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -30,6 +30,56 @@ function overlay<T extends object>(base: T, saved: unknown): T {
   return out as T;
 }
 const oneOf = <T,>(value: T, allowed: readonly T[], fallback: T) => (allowed.includes(value) ? value : fallback);
+const clamp = (value: unknown, min: number, max: number, fallback: number) =>
+  typeof value === "number" && Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
+
+function readAudio(saved: unknown, base: Config["audio"]): Config["audio"] {
+  const source = isBag(saved) ? saved : {};
+  const validTracks: AudioTrack[] = list(source.tracks)
+    .filter(isBag)
+    .filter((track) => text(track.id) && /^[a-z0-9-]{1,80}$/i.test(track.id) && text(track.name) && text(track.extension) && ["mp3", "wav", "ogg"].includes(track.extension))
+    .map((track) => ({ id: track.id as string, name: (track.name as string).slice(0, 240), extension: track.extension as AudioTrack["extension"] }));
+  const tracks = validTracks.filter((track, index) => validTracks.findIndex((other) => other.id === track.id) === index);
+  const trackIds = new Set(tracks.map((track) => track.id));
+  const channel = (value: unknown, fallback: AudioChannel): AudioChannel => {
+    const savedChannel = isBag(value) ? value : {};
+    return {
+      enabled: typeof savedChannel.enabled === "boolean" ? savedChannel.enabled : fallback.enabled,
+      tracks: [...new Set(list(savedChannel.tracks).filter((id): id is string => text(id) && trackIds.has(id)))],
+      volume: clamp(savedChannel.volume, 0, 100, fallback.volume),
+      fadeIn: clamp(savedChannel.fadeIn, 0, 5000, fallback.fadeIn),
+      fadeOut: clamp(savedChannel.fadeOut, 0, 5000, fallback.fadeOut),
+      shuffle: typeof savedChannel.shuffle === "boolean" ? savedChannel.shuffle : fallback.shuffle,
+    };
+  };
+  const profiles: AudioProfile[] = list(source.profiles)
+    .filter(isBag)
+    .filter((profile) => text(profile.id) && /^[a-z0-9-]{1,80}$/i.test(profile.id))
+    .map((profile) => {
+      const defaults = base.profiles[0];
+      return {
+        id: profile.id as string,
+        name: ((text(profile.name) && profile.name.trim()) ? profile.name.trim() : defaults.name).slice(0, 40),
+        startup: channel(profile.startup, defaults.startup),
+        ambient: channel(profile.ambient, defaults.ambient),
+        notifications: channel(profile.notifications, defaults.notifications),
+        interfaceSounds: typeof profile.interfaceSounds === "boolean" ? profile.interfaceSounds : defaults.interfaceSounds,
+        interfaceVolume: clamp(profile.interfaceVolume, 0, 100, defaults.interfaceVolume),
+        muteWhenGameLaunched: typeof profile.muteWhenGameLaunched === "boolean" ? profile.muteWhenGameLaunched : defaults.muteWhenGameLaunched,
+      };
+    });
+  const uniqueProfiles = profiles.filter((profile, index) => profiles.findIndex((other) => other.id === profile.id) === index);
+  const validProfiles = uniqueProfiles.length ? uniqueProfiles : base.profiles;
+  const activeProfile = text(source.activeProfile) && validProfiles.some((profile) => profile.id === source.activeProfile)
+    ? source.activeProfile
+    : validProfiles[0].id;
+  return {
+    enabled: typeof source.enabled === "boolean" ? source.enabled : base.enabled,
+    activeProfile,
+    tracks,
+    profiles: validProfiles,
+  };
+}
 
 function slots(v: unknown): Slot[] {
   return list(v).filter((s): s is Slot & Bag => isBag(s) && text(s.i) && [s.x, s.y, s.w, s.h].every(whole) && Number(s.w) > 0 && Number(s.h) > 0)
@@ -76,6 +126,7 @@ function addPerformance(boards: Board[]): Board[] {
 export function readConfig(saved: unknown): Config {
   const base = starterConfig();
   const c = overlay(base, saved);
+  c.audio = readAudio(isBag(saved) ? saved.audio : null, base.audio);
   const previousDefaultAccent =
     isBag(saved) && typeof saved.version === "number" && saved.version < 3 &&
     isBag(saved.appearance) && saved.appearance.accent === "#2f8cff";
@@ -99,7 +150,7 @@ export function readConfig(saved: unknown): Config {
     const { limit } = warnings[part];
     warnings[part].limit = limit > 0 ? Math.min(115, Math.max(40, Math.round(limit))) : 0;
   }
-  c.version = 4;
+  c.version = 5;
   return c;
 }
 

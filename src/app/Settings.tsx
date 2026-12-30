@@ -9,6 +9,7 @@ import { lookForUpdate, useUpdates } from "../core/updates";
 import { setStartUp } from "./commands";
 import { rateName } from "./TopBar";
 import { Segments, Switch } from "../ui";
+import { AudioSettings } from "./AudioSettings";
 
 const ACCENTS: [string, string][] = [["#35d9f4", "Electric cyan"], ["#2f8cff", "Electric blue"], ["#22b8cf", "Cyan"], ["#8b7bff", "Violet"], ["#35c98a", "Green"], ["#ff9f43", "Amber"], ["#ff6f91", "Rose"]];
 
@@ -87,6 +88,7 @@ export default function Settings() {
           </>}
           <Setting name="Closing keeps it running" help="The close button tucks it into the tray by the clock instead of quitting."><Switch label="Closing keeps it running" on={c.window.closeToTray} change={(closeToTray) => { c.patch({ window: { closeToTray } }); bridge.setCloseToTray(closeToTray); }} /></Setting>
         </section>
+        <AudioSettings />
         <section>
           <h2>Appearance</h2>
           <Setting name="Accent colour">

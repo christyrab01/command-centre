@@ -1,5 +1,6 @@
 /** Things the person can do from more than one place: buttons, keys and search. */
 import { bridge, type Kind, type PowerAction } from "../core/bridge";
+import { requestAudio } from "../core/audio";
 import { useConfig } from "../core/store";
 import { ask, problem, toast, useUI } from "../core/ui";
 
@@ -12,8 +13,11 @@ export const toggleSidebar = () => useConfig.getState().patch({ sidebar: { colla
 export const setEditing = (editing: boolean) => useUI.setState({ page: "board", editing, adding: false });
 export const toggleFullscreen = () => bridge.setFullscreen(!useUI.getState().window.fullscreen).catch(problem);
 
-export function launch(kind: Kind, target: string, name: string) {
-  bridge.launch(kind, target).then(() => bridge.kind === "desktop" && toast(`Opening ${name}`), problem);
+export function launch(kind: Kind, target: string, name: string, isGame = false) {
+  bridge.launch(kind, target).then(() => {
+    if (bridge.kind === "desktop" && isGame) requestAudio("game-launch");
+    if (bridge.kind === "desktop") toast(`Opening ${name}`);
+  }, problem);
 }
 
 /** Turns the Windows start-up entry on or off and remembers the choice. */

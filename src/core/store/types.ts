@@ -10,10 +10,42 @@ export interface Board {
   layouts: Layouts;
 }
 
+export interface AudioTrack {
+  id: string;
+  name: string;
+  extension: "mp3" | "wav" | "ogg";
+}
+
+export interface AudioChannel {
+  enabled: boolean;
+  tracks: string[];
+  volume: number;
+  fadeIn: number;
+  fadeOut: number;
+  shuffle: boolean;
+}
+
+export interface AudioProfile {
+  id: string;
+  name: string;
+  startup: AudioChannel;
+  ambient: AudioChannel;
+  notifications: AudioChannel;
+  interfaceSounds: boolean;
+  interfaceVolume: number;
+  muteWhenGameLaunched: boolean;
+}
+
 /** How the app looks and behaves: config.json */
 export interface Config {
-  version: 4;
+  version: 5;
   name: string;
+  audio: {
+    enabled: boolean;
+    activeProfile: string;
+    tracks: AudioTrack[];
+    profiles: AudioProfile[];
+  };
   appearance: { accent: string; glass: Glass; motion: boolean; scale: number };
   /** `atLogin` repeats the Windows start-up entry, because upgrading by hand
    *  removes it. The app puts it back at its next start if this says "on". */

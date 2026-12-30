@@ -48,8 +48,8 @@ function Games({ options, change }: WidgetProps<Options>) {
         <ul className="games">
           {shown.map((g) => (
             <li key={g.id}>
-              <button onClick={() => launch("link", g.link, g.name)} aria-label={`Play ${g.name}`} onContextMenu={(e) => open(e, [
-                { label: "Play", icon: <Play size={16} />, run: () => launch("link", g.link, g.name) },
+              <button onClick={() => launch("link", g.link, g.name, true)} aria-label={`Play ${g.name}`} onContextMenu={(e) => open(e, [
+                { label: "Play", icon: <Play size={16} />, run: () => launch("link", g.link, g.name, true) },
                 { label: "Hide from this list", icon: <EyeOff size={16} />, run: () => hide(g) },
               ])}>
                 <Cover game={g} />

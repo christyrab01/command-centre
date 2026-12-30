@@ -4,6 +4,7 @@
  */
 import { LIVE } from "../live";
 import type { Bridge, Disk, Drive, Game, Monitor, Past, PastSeries, ProcessGroup, Reading } from "./types";
+import type { AudioTrack } from "../store/types";
 
 const GB = 1024 ** 3;
 const say = (text: string) => void window.dispatchEvent(new CustomEvent("preview-action", { detail: text }));
@@ -137,6 +138,9 @@ export const preview: Bridge = {
   exportBackup: async () => { say("In the Windows app this saves a backup file"); return false; },
   importBackup: async () => { say("In the Windows app this opens a backup file"); return null; },
   openDataFolder: async () => say("In the Windows app this opens the data folder"),
+  importAudio: async () => { say("Local audio import is available in the Windows app"); return []; },
+  audioSource: async (_track: AudioTrack) => null,
+  removeAudio: async () => say("In the Windows app this removes the local audio file"),
 
   onReading(fn) {
     listeners.reading = fn;

@@ -82,8 +82,8 @@ export const useConfig = create<Config & ConfigActions>()((set, get) => ({
 }));
 
 export const configOnly = (s: Config): Config => {
-  const { version, name, appearance, startup, updates, performance, monitor, window, sidebar, boards, active } = s;
-  return { version, name, appearance, startup, updates, performance, monitor, window, sidebar, boards, active };
+  const { version, name, audio, appearance, startup, updates, performance, monitor, window, sidebar, boards, active } = s;
+  return { version, name, audio, appearance, startup, updates, performance, monitor, window, sidebar, boards, active };
 };
 
 /* ---------- what the person puts in ---------- */

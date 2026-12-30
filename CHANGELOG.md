@@ -2,6 +2,11 @@
 
 The newest version comes first. Its lines are shown in the app when the update is ready, so each one should say in plain words what changed.
 
+## 0.3.4
+
+- Added local startup, ambient and notification audio with independent fades and volume
+- Added saved audio profiles, optional interface sounds, shuffle and game-launch muting
+
 ## 0.3.3
 
 - Added a cinematic startup sequence with read-only Windows service checks and live hardware readings

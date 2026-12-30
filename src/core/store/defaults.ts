@@ -68,8 +68,23 @@ export const starterBoards = (): Board[] => [
 
 // This code is public, so nothing personal belongs in the starter settings.
 export const starterConfig = (): Config => ({
-  version: 4,
+  version: 5,
   name: "",
+  audio: {
+    enabled: true,
+    activeProfile: "cinematic",
+    tracks: [],
+    profiles: [{
+      id: "cinematic",
+      name: "Cinematic",
+      startup: { enabled: true, tracks: [], volume: 45, fadeIn: 1000, fadeOut: 900, shuffle: false },
+      ambient: { enabled: false, tracks: [], volume: 25, fadeIn: 1800, fadeOut: 1200, shuffle: true },
+      notifications: { enabled: false, tracks: [], volume: 40, fadeIn: 100, fadeOut: 250, shuffle: true },
+      interfaceSounds: false,
+      interfaceVolume: 12,
+      muteWhenGameLaunched: true,
+    }],
+  },
   appearance: { accent: "#35d9f4", glass: "mica", motion: true, scale: 1 },
   startup: {
     openAs: "maximised",

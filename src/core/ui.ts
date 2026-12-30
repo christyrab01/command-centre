@@ -2,6 +2,7 @@
 import type { ReactNode } from "react";
 import { create } from "zustand";
 import type { WindowState } from "./bridge";
+import { requestAudio } from "./audio";
 
 export interface Toast { id: number; text: string; tone: "info" | "problem"; action?: { label: string; run: () => void } }
 export interface Question { title: string; body: ReactNode; yes: string; run: () => void }
@@ -24,6 +25,7 @@ export const useUI = create<UI>()(() => ({
 
 let n = 0;
 export function toast(text: string, more: Partial<Pick<Toast, "tone" | "action">> = {}) {
+  requestAudio("notification");
   const id = ++n;
   useUI.setState((s) => ({ toasts: [...s.toasts.slice(-2), { id, text, tone: "info", ...more }] }));
   setTimeout(() => dismiss(id), more.action || more.tone === "problem" ? 7000 : 3500);

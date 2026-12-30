@@ -1,10 +1,12 @@
-import { Channel, invoke } from "@tauri-apps/api/core";
+import { Channel, convertFileSrc, invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { disable, enable, isEnabled } from "@tauri-apps/plugin-autostart";
 import { open, save } from "@tauri-apps/plugin-dialog";
 import { isPermissionGranted, requestPermission, sendNotification } from "@tauri-apps/plugin-notification";
+import { requestAudio } from "../audio";
 import type { Bridge, WindowState } from "./types";
+import type { AudioTrack } from "../store/types";
 
 const win = getCurrentWindow();
 const quietly = (p: Promise<unknown>) => void p.catch((e) => console.error(e));
@@ -29,6 +31,36 @@ export const desktop: Bridge = {
     return path ? invoke("import_backup", { path }) : null;
   },
   openDataFolder: () => invoke("open_data_folder"),
+  async importAudio() {
+    const selected = await open({
+      multiple: true,
+      filters: [{ name: "Audio", extensions: ["mp3", "wav", "ogg"] }],
+    });
+    const paths = selected ? (Array.isArray(selected) ? selected : [selected]) : [];
+    const imported: AudioTrack[] = [];
+    try {
+      for (const source of paths) imported.push(await invoke<AudioTrack>("import_audio", { source }));
+      return imported;
+    } catch (error) {
+      const cleanupErrors: unknown[] = [];
+      for (const track of imported) {
+        try {
+          await invoke("remove_audio", { id: track.id, extension: track.extension });
+        } catch (cleanupError) {
+          cleanupErrors.push(cleanupError);
+        }
+      }
+      if (cleanupErrors.length) {
+        throw new Error(`Audio import failed (${String(error)}), and ${cleanupErrors.length} copied file(s) could not be removed.`);
+      }
+      throw error;
+    }
+  },
+  async audioSource(track) {
+    const path = await invoke<string>("audio_path", { id: track.id, extension: track.extension });
+    return convertFileSrc(path);
+  },
+  removeAudio: (track) => invoke("remove_audio", { id: track.id, extension: track.extension }),
 
   onReading: (fn) => quietly(listen("metrics", (e) => fn(e.payload as never))),
   onProcesses: (fn) => quietly(listen("processes", (e) => fn(e.payload as never))),
@@ -49,7 +81,10 @@ export const desktop: Bridge = {
   gameCover: (id) => invoke("game_cover", { id }),
   power: (action) => invoke("power", { action }),
   async notify(title, body) {
-    if ((await isPermissionGranted()) || (await requestPermission()) === "granted") sendNotification({ title, body });
+    if ((await isPermissionGranted()) || (await requestPermission()) === "granted") {
+      requestAudio("notification");
+      sendNotification({ title, body });
+    }
   },
 
   updates: {

@@ -22,6 +22,24 @@ describe("reading saved settings", () => {
 });
 
 describe("settings added since", () => {
+  it("adds a local audio profile to existing settings", () => {
+    const config = readConfig({ version: 4, name: "Sam" });
+    expect(config.version).toBe(5);
+    expect(config.audio).toEqual(starterConfig().audio);
+  });
+  it("keeps valid audio tracks and clamps unsafe profile settings", () => {
+    const saved = starterConfig();
+    saved.audio.tracks = [
+      { id: "local-track", name: "Theme.ogg", extension: "ogg" },
+      { id: "../outside", name: "Nope.mp3", extension: "mp3" },
+    ];
+    saved.audio.profiles[0].startup.tracks = ["local-track", "../outside", "missing"];
+    saved.audio.profiles[0].startup.volume = 140;
+    saved.audio.profiles[0].startup.fadeIn = -1;
+    const config = readConfig(JSON.parse(JSON.stringify(saved)));
+    expect(config.audio.tracks).toEqual([{ id: "local-track", name: "Theme.ogg", extension: "ogg" }]);
+    expect(config.audio.profiles[0].startup).toMatchObject({ tracks: ["local-track"], volume: 100, fadeIn: 0 });
+  });
   it("fills them in without touching the rest", () => {
     const { updates, ...old } = starterConfig();
     const c = readConfig({ ...old, startup: { openAs: "tray" } });
@@ -62,7 +80,7 @@ describe("moving up from version 1", () => {
   };
   it("adds Performance and keeps the person's own boards", () => {
     const c = readConfig(first());
-    expect(c.version).toBe(4);
+    expect(c.version).toBe(5);
     expect(c.boards.map((b) => b.name)).toEqual(["My home", "Performance", "System", "Mine"]);
     expect(c.boards[2].widgets.map((w) => w.type)).toEqual(["processes", "cores", "graph", "about"]);
     expect(c.monitor.warnings.gpu).toEqual({ on: true, limit: 0 });

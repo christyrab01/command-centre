@@ -45,7 +45,7 @@ export default function Palette() {
 
   const everything = useMemo<Hit[]>(() => [
     ...boards.map((b) => ({ key: `b${b.id}`, name: b.name, hint: "Board", icon: boardIcon(b.icon), run: () => go(b.id) })),
-    ...games.map((g) => ({ key: g.id, name: g.name, hint: "Game", icon: Gamepad2, run: () => launch("link", g.link, g.name) })),
+    ...games.map((g) => ({ key: g.id, name: g.name, hint: "Game", icon: Gamepad2, run: () => launch("link", g.link, g.name, true) })),
     ...apps.map((a) => ({ key: a.id, name: a.name, hint: "App", icon: AppWindow, app: a.id, run: () => launch("app", a.id, a.name) })),
     ...ACTIONS.map(([name, icon, run]) => ({ key: name, name, hint: "Action", icon, run })),
     ...POWER.map(([name, action]) => ({ key: name, name, hint: "Windows", icon: Power, run: () => power(action) })),

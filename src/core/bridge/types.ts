@@ -1,3 +1,5 @@
+import type { AudioTrack } from "../store/types";
+
 /**
  * The only door between the interface and Windows. Widgets import `bridge`
  * and never a Tauri package, so the whole interface also runs in a browser
@@ -158,6 +160,9 @@ export interface Bridge {
   exportBackup(): Promise<boolean>;
   importBackup(): Promise<{ config: unknown; library: unknown } | null>;
   openDataFolder(): Promise<void>;
+  importAudio(): Promise<AudioTrack[]>;
+  audioSource(track: AudioTrack): Promise<string | null>;
+  removeAudio(track: AudioTrack): Promise<void>;
 
   onReading(fn: (r: Reading) => void): void;
   onProcesses(fn: (p: ProcessGroup[]) => void): void;
